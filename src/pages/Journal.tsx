@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { getDreams, addDream, seedDemoData, resetDemoData, type Dream } from '../lib/dreams'
+import { getDreams, addDream, resetDemoData, type Dream } from '../lib/dreams'
 import DreamCard from '../components/DreamCard'
 
 export default function Journal() {
@@ -10,7 +10,6 @@ export default function Journal() {
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0])
 
   useEffect(() => {
-    seedDemoData()
     setDreams(getDreams())
   }, [])
 
