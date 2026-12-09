@@ -38,7 +38,7 @@ export default function ImportDreams({
   }
 
   return (
-    <section className="p-4 rounded-xl dream-gradient border border-border space-y-3">
+    <section className="p-4 rounded-xl dream-gradient border border-border">
       <details className="group">
         <summary className="cursor-pointer font-medium text-ink hover:text-accent-glow transition-colors py-1">
           {hasImported ? 'Your Amaphupho dreams are here' : 'Bring in my Amaphupho dreams'}
@@ -70,7 +70,7 @@ export default function ImportDreams({
           {hasImported && (
             <button
               onClick={handleRemove}
-              className="block py-2 underline hover:text-warning transition-colors"
+              className="block text-left py-2 underline hover:text-warning transition-colors"
             >
               Remove my Amaphupho dreams from this browser
             </button>
@@ -79,7 +79,7 @@ export default function ImportDreams({
       </details>
       <div role="status">
         {message && (
-          <p className="text-sm text-accent-glow">
+          <p className="mt-3 text-sm text-accent-glow">
             {message}{' '}
             {hasImported && (
               <Link to="/year" className="underline">
@@ -90,7 +90,7 @@ export default function ImportDreams({
         )}
       </div>
       {error && (
-        <p role="alert" className="text-sm text-warning">
+        <p role="alert" className="mt-3 text-sm text-warning">
           {error}
         </p>
       )}
