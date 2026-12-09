@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { getDreams } from '../lib/dreams'
 import { getYearRecap, type YearRecapData } from '../lib/api'
 import YearSummary from '../components/YearSummary'
@@ -32,16 +33,40 @@ export default function YearRecap() {
     }
   }
 
+  // Arriving from the start screen begins the recap at once. The flag is cleared so a
+  // page refresh does not ask the AI again.
+  const location = useLocation()
+  const navigate = useNavigate()
+  const shouldStart = Boolean((location.state as { start?: boolean } | null)?.start)
+  const started = useRef(false)
+  useEffect(() => {
+    if (!shouldStart || started.current) return
+    started.current = true
+    navigate('/year', { replace: true, state: null })
+    if (dreamCount > 0) void handleGenerate()
+  })
+
   return (
     <div className="space-y-6">
       <div className="text-center space-y-2">
         <h1 className="text-3xl font-bold text-ink">Your Year in Dreams</h1>
         <p className="text-ink-muted">
           {dreamCount === 0
-            ? 'No dreams recorded yet. Start journalling to see your year unfold.'
+            ? 'There are no dreams here yet.'
             : `${dreamCount} dream${dreamCount === 1 ? '' : 's'} recorded in ${year}`}
         </p>
       </div>
+
+      {dreamCount === 0 && (
+        <div className="text-center">
+          <Link
+            to="/"
+            className="inline-flex items-center min-h-11 px-6 rounded-xl bg-accent text-canvas font-semibold hover:bg-accent-glow transition-colors"
+          >
+            Add my dreams
+          </Link>
+        </div>
+      )}
 
       {!data && dreamCount > 0 && (
         <div className="text-center py-8">
