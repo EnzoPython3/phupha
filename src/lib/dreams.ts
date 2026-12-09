@@ -7,6 +7,12 @@ export interface Dream {
   createdAt: number
 }
 
+export const IMPORT_PREFIX = 'amaphupho-'
+
+export function isImported(dream: Dream): boolean {
+  return dream.id.startsWith(IMPORT_PREFIX)
+}
+
 const STORAGE_KEY = 'year-in-dreams'
 const SEEDED_KEY = 'year-in-dreams-seeded'
 
@@ -55,8 +61,8 @@ export function deleteDream(id: string) {
   saveDreams(dreams)
 }
 
-export function seedDemoData() {
-  if (localStorage.getItem(SEEDED_KEY)) return
+export function seedDemoData(force = false) {
+  if (!force && localStorage.getItem(SEEDED_KEY)) return
   saveDreams(DEMO_DREAMS)
   localStorage.setItem(SEEDED_KEY, 'true')
 }

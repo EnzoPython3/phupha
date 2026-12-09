@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
-import { getDreams, addDream, resetDemoData, type Dream } from '../lib/dreams'
+import { getDreams, addDream, resetDemoData, isImported, type Dream } from '../lib/dreams'
 import DreamCard from '../components/DreamCard'
+import ImportDreams from '../components/ImportDreams'
 
 export default function Journal() {
   const [dreams, setDreams] = useState<Dream[]>([])
@@ -29,6 +30,8 @@ export default function Journal() {
     setDreams(getDreams())
   }
 
+  const hasImported = dreams.some(isImported)
+
   const grouped = dreams.reduce<Record<string, Dream[]>>((acc, dream) => {
     const month = new Date(dream.date + 'T00:00:00').toLocaleDateString('en-GB', {
       month: 'long',
@@ -44,12 +47,15 @@ export default function Journal() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-ink">Dream Journal</h1>
         <div className="flex gap-2">
-          <button
-            onClick={handleReset}
-            className="text-xs text-ink-muted hover:text-warning transition-colors px-2 py-1"
-          >
-            Reset demo
-          </button>
+          {/* Resetting replaces every dream, so it is hidden once real ones are here. */}
+          {!hasImported && (
+            <button
+              onClick={handleReset}
+              className="text-xs text-ink-muted hover:text-warning transition-colors px-2 py-1"
+            >
+              Reset demo
+            </button>
+          )}
           <button
             onClick={() => setShowForm(!showForm)}
             className="px-4 py-2 rounded-lg bg-accent text-canvas font-medium text-sm hover:bg-accent-glow transition-colors"
@@ -90,6 +96,8 @@ export default function Journal() {
           </button>
         </form>
       )}
+
+      <ImportDreams hasImported={hasImported} onChange={() => setDreams(getDreams())} />
 
       {dreams.length === 0 ? (
         <div className="text-center py-16 text-ink-muted">
