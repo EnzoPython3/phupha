@@ -54,7 +54,7 @@ export default async function handler(req: Request, _context: Context) {
     const anthropic = new Anthropic()
 
     const message = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-sonnet-5-5',
       max_tokens: 1024,
       system: SYSTEM_PROMPT,
       messages: [
