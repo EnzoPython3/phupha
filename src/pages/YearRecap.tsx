@@ -8,7 +8,10 @@ export default function YearRecap() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const dreams = getDreams()
+  // Recap the latest year that has dreams; an imported journal can span several.
+  const allDreams = getDreams()
+  const year = allDreams.map(d => d.date.slice(0, 4)).sort().at(-1)
+  const dreams = allDreams.filter(d => d.date.startsWith(`${year}-`))
   const dreamCount = dreams.length
 
   async function handleGenerate() {
@@ -36,7 +39,7 @@ export default function YearRecap() {
         <p className="text-ink-muted">
           {dreamCount === 0
             ? 'No dreams recorded yet. Start journalling to see your year unfold.'
-            : `${dreamCount} dream${dreamCount === 1 ? '' : 's'} recorded in 2026`}
+            : `${dreamCount} dream${dreamCount === 1 ? '' : 's'} recorded in ${year}`}
         </p>
       </div>
 
