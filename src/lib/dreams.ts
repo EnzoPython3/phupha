@@ -8,26 +8,52 @@ export interface Dream {
 }
 
 export const IMPORT_PREFIX = 'amaphupho-'
+const DEMO_PREFIX = 'demo-'
+
+// Dreams the person typed stay in localStorage. Imported and sample dreams live in
+// sessionStorage, so they disappear when the tab closes.
+const STORAGE_KEY = 'year-in-dreams'
 
 export function isImported(dream: Dream): boolean {
   return dream.id.startsWith(IMPORT_PREFIX)
 }
 
-const STORAGE_KEY = 'year-in-dreams'
-const SEEDED_KEY = 'year-in-dreams-seeded'
+export function isSample(dream: Dream): boolean {
+  return dream.id.startsWith(DEMO_PREFIX)
+}
 
-export function getDreams(): Dream[] {
-  const raw = localStorage.getItem(STORAGE_KEY)
-  if (!raw) return []
+function isTemporary(dream: Dream): boolean {
+  return isImported(dream) || isSample(dream)
+}
+
+function read(storage: Storage): Dream[] {
   try {
-    return JSON.parse(raw) as Dream[]
+    const parsed: unknown = JSON.parse(storage.getItem(STORAGE_KEY) ?? '[]')
+    return Array.isArray(parsed) ? (parsed as Dream[]) : []
   } catch {
     return []
   }
 }
 
+// Newest first.
+export function getDreams(): Dream[] {
+  return [...read(sessionStorage), ...read(localStorage)].sort(
+    (a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt
+  )
+}
+
 export function saveDreams(dreams: Dream[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(dreams))
+  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(dreams.filter(isTemporary)))
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(dreams.filter(d => !isTemporary(d))))
+}
+
+// Earlier versions kept samples and imported dreams in localStorage. Remove them.
+export function clearOldStorage() {
+  const kept = read(localStorage)
+  if (kept.some(isTemporary)) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(kept.filter(d => !isTemporary(d))))
+  }
+  localStorage.removeItem('year-in-dreams-seeded')
 }
 
 export function getDream(id: string): Dream | undefined {
@@ -61,19 +87,13 @@ export function deleteDream(id: string) {
   saveDreams(dreams)
 }
 
-export function seedDemoData(force = false) {
-  if (!force && localStorage.getItem(SEEDED_KEY)) return
-  saveDreams(DEMO_DREAMS)
-  localStorage.setItem(SEEDED_KEY, 'true')
+export function loadSamples() {
+  saveDreams([...DEMO_DREAMS, ...getDreams().filter(d => !isTemporary(d))])
 }
 
-export function resetDemoData() {
-  saveDreams(DEMO_DREAMS)
-  localStorage.setItem(SEEDED_KEY, 'true')
-}
-
-export function hasBeenSeeded(): boolean {
-  return localStorage.getItem(SEEDED_KEY) === 'true'
+// Removes imported and sample dreams. Dreams the person typed are kept.
+export function clearTemporaryDreams() {
+  saveDreams(getDreams().filter(d => !isTemporary(d)))
 }
 
 const DEMO_DREAMS: Dream[] = [

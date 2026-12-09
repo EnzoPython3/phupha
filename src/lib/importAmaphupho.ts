@@ -1,4 +1,4 @@
-import { getDreams, saveDreams, seedDemoData, isImported, IMPORT_PREFIX, type Dream } from './dreams'
+import { getDreams, saveDreams, isImported, isSample, IMPORT_PREFIX, type Dream } from './dreams'
 
 const MAX_FILE_BYTES = 10_000_000
 
@@ -53,33 +53,16 @@ export function parseAmaphuphoFile(raw: string): Dream[] {
   return dreams
 }
 
-// Swaps the sample dreams for the person's own. Choosing a newer file again
-// updates what is here instead of adding copies.
-export async function importAmaphuphoFile(file: File): Promise<number> {
+// Swaps any sample or earlier imported dreams for the ones in this file.
+export async function importAmaphuphoFile(file: File): Promise<void> {
   if (file.size > MAX_FILE_BYTES) throw new Error('That file is too big to open here.')
   const imported = parseAmaphuphoFile(await file.text())
   if (imported.length === 0) throw new Error('There are no written dreams in that file yet.')
 
-  const existing = getDreams()
-  const readings = new Map(existing.map(d => [d.id, d]))
-  const merged = imported.map(d => {
-    const before = readings.get(d.id)
-    return before && before.text === d.text ? { ...d, interpretation: before.interpretation } : d
-  })
-  const own = existing.filter(d => !isImported(d) && !d.id.startsWith('demo-'))
-  const all = [...merged, ...own].sort(
-    (a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt
-  )
+  const own = getDreams().filter(d => !isImported(d) && !isSample(d))
   try {
-    saveDreams(all)
+    saveDreams([...imported, ...own])
   } catch {
-    throw new Error('There was not enough space in this browser to save your dreams.')
+    throw new Error('There was not enough space in this browser to open your dreams.')
   }
-  return imported.length
-}
-
-export function removeImportedDreams() {
-  const rest = getDreams().filter(d => !isImported(d))
-  saveDreams(rest)
-  if (rest.length === 0) seedDemoData(true)
 }
