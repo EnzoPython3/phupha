@@ -55,7 +55,7 @@ export default async function handler(req: Request, _context: Context) {
 
     const message = await anthropic.messages.create({
       model: 'claude-sonnet-5-5',
-      max_tokens: 1024,
+      max_tokens: 4096,
       system: SYSTEM_PROMPT,
       messages: [
         {
@@ -65,8 +65,18 @@ export default async function handler(req: Request, _context: Context) {
       ],
     })
 
-    const interpretation =
-      message.content[0].type === 'text' ? message.content[0].text : ''
+    // The reply can start with a thinking block, so collect every text block.
+    const interpretation = message.content
+      .map(block => (block.type === 'text' ? block.text : ''))
+      .join('')
+      .trim()
+
+    if (!interpretation) {
+      return new Response(JSON.stringify({ error: 'Could not read the interpretation' }), {
+        status: 502,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
 
     return new Response(JSON.stringify({ interpretation }), {
       status: 200,
