@@ -92,7 +92,7 @@ export default function Journal() {
         <div className="space-y-2">
           <h1 className="text-3xl font-bold text-ink">See your year in dreams</h1>
           <p className="text-ink-muted">
-            Bring in your Amaphupho dreams and get one recap of your year.
+            Bring in your amaphupho dreams and get one recap of your year.
           </p>
         </div>
 
@@ -101,7 +101,7 @@ export default function Journal() {
         </div>
 
         <div className="space-y-3">
-          <p className="text-sm text-ink-muted">No Amaphupho account?</p>
+          <p className="text-sm text-ink-muted">No amaphupho account?</p>
           <div className="flex flex-wrap gap-3">
             <button
               onClick={handleSamples}
@@ -140,7 +140,7 @@ export default function Journal() {
         <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm text-ink-muted">
           <p>
             {hasImported
-              ? 'Your Amaphupho dreams are here until you close this tab.'
+              ? 'Your amaphupho dreams are here until you close this tab.'
               : 'These are sample dreams.'}
           </p>
           <button onClick={handleClear} className="min-h-11 underline hover:text-accent transition-colors">
@@ -150,7 +150,7 @@ export default function Journal() {
       ) : (
         <details className="p-4 rounded-xl border border-border">
           <summary className="cursor-pointer text-sm text-ink-muted hover:text-accent transition-colors">
-            Bring in my Amaphupho dreams
+            Bring in my amaphupho dreams
           </summary>
           <div className="mt-5">
             <StartSteps />

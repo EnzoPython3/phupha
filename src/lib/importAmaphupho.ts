@@ -3,7 +3,7 @@ import { getDreams, saveDreams, isImported, isSample, IMPORT_PREFIX, type Dream 
 const MAX_FILE_BYTES = 10_000_000
 
 const NOT_OUR_FILE =
-  'That does not look like an Amaphupho data file. Choose the file named amaphupho-my-data, ending in .json.'
+  'That does not look like an amaphupho data file. Choose the file named amaphupho-my-data, ending in .json.'
 
 function str(v: unknown): string {
   return typeof v === 'string' ? v.trim() : ''

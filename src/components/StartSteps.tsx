@@ -49,7 +49,7 @@ export default function StartSteps() {
       <ol className="space-y-6">
         <Step n={1} title="Get your dreams">
           <p className="text-sm text-ink-muted mt-1 mb-3">
-            Sign in to Amaphupho, open your settings and tap "Download my data".
+            Sign in to amaphupho, open your settings and tap "Download my data".
           </p>
           <a
             href="https://www.amaphupho.co.za/profile/settings"
@@ -57,7 +57,7 @@ export default function StartSteps() {
             rel="noopener noreferrer"
             className={`${button} border border-border text-ink hover:bg-surface-hover`}
           >
-            Open Amaphupho
+            Open amaphupho
           </a>
         </Step>
         <Step n={2} title="Choose the file">
